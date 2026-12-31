@@ -1,54 +1,26 @@
 diff --git a/next.config.ts b/next.config.ts
-index 25aae2f..986b981 100644
+index f9d9ec1..986b981 100644
 --- a/next.config.ts
 +++ b/next.config.ts
-@@ -2,18 +2,24 @@ import type { NextConfig } from "next";
- import path from "path";
- 
+@@ -4,6 +4,9 @@ import path from "path";
  const nextConfig: NextConfig = {
-+  output: process.env.STATIC_EXPORT === "1" ? "export" : undefined,
-+  basePath: process.env.BASE_PATH || undefined,
+   output: process.env.STATIC_EXPORT === "1" ? "export" : undefined,
+   basePath: process.env.BASE_PATH || undefined,
 +  env: {
 +    NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || "",
 +  },
    reactStrictMode: true,
    transpilePackages: ["next-mdx-remote"],
--  allowedDevOrigins: ["chanhdai-macbook.local"],
-+  
-   turbopack: {
-     root: path.join(__dirname, "."),
-   },
-   devIndicators: false,
-   images: {
-+    unoptimized: process.env.STATIC_EXPORT === "1",
-     remotePatterns: [
-       {
-         protocol: "https",
--        hostname: "assets.chanhdai.com",
-+        hostname: "avatars.githubusercontent.com",
-         port: "",
-       },
-     ],
-@@ -25,10 +31,6 @@ const nextConfig: NextConfig = {
-         source: "/blog/:slug.mdx",
-         destination: "/blog.mdx/:slug",
-       },
--      {
--        source: "/components/:slug.mdx",
--        destination: "/blog.mdx/:slug",
--      },
-     ];
-   },
-   // async headers() {
+   
 diff --git a/src/app/(app)/(docs)/blog/[slug]/page.tsx b/src/app/(app)/(docs)/blog/[slug]/page.tsx
-index 6c62246..b65d8ce 100644
+index fb11f31..b65d8ce 100644
 --- a/src/app/(app)/(docs)/blog/[slug]/page.tsx
 +++ b/src/app/(app)/(docs)/blog/[slug]/page.tsx
 @@ -45,7 +45,9 @@ export async function generateMetadata({
    const { title, description, image, createdAt, updatedAt } = post.metadata;
  
    const postUrl = getPostUrl(post);
--  const ogImage = image || `/og/simple?title=${encodeURIComponent(title)}`;
+-  const ogImage = image || "/logo.jpg";
 +  const ogImage = image
 +    ? new URL(image.replace(/^\//, ""), SITE_INFO.url + "/").toString()
 +    : SITE_INFO.ogImage;
@@ -61,7 +33,7 @@ index 6c62246..b65d8ce 100644
      description: post.metadata.description,
 -    image:
 -      post.metadata.image ||
--      `/og/simple?title=${encodeURIComponent(post.metadata.title)}`,
+-      "/logo.jpg",
 +    image: post.metadata.image
 +      ? new URL(
 +          post.metadata.image.replace(/^\//, ""),
@@ -81,7 +53,7 @@ index 6c62246..b65d8ce 100644
    };
  }
 diff --git a/src/app/layout.tsx b/src/app/layout.tsx
-index 7ddbf7d..45db077 100644
+index 60cb54a..45db077 100644
 --- a/src/app/layout.tsx
 +++ b/src/app/layout.tsx
 @@ -10,6 +10,7 @@ import { Providers } from "@/components/providers";
@@ -92,49 +64,28 @@ index 7ddbf7d..45db077 100644
  
  function getWebSiteJsonLd(): WithContext<WebSite> {
    return {
-@@ -49,11 +50,11 @@ export const metadata: Metadata = {
-   keywords: SITE_INFO.keywords,
-   authors: [
-     {
--      name: "ncdai",
-+      name: "Amir Zamani",
-       url: SITE_INFO.url,
-     },
-   ],
--  creator: "ncdai",
-+  creator: "Amir Zamani",
-   openGraph: {
-     siteName: SITE_INFO.name,
-     url: "/",
-@@ -73,22 +74,22 @@ export const metadata: Metadata = {
-   },
-   twitter: {
-     card: "summary_large_image",
--    creator: "@iamncdai", // Twitter username
-+    creator: "@Amirzamani1l",
-     images: [SITE_INFO.ogImage],
-   },
+@@ -79,16 +80,16 @@ export const metadata: Metadata = {
    icons: {
      icon: [
        {
--        url: "https://assets.chanhdai.com/images/favicon.ico",
+-        url: "/logo.jpg",
 +        url: withBasePath("/logo.jpg"),
          sizes: "any",
        },
        {
--        url: "https://assets.chanhdai.com/images/favicon.svg",
+-        url: "/logo.jpg",
 +        url: withBasePath("/logo.jpg"),
          type: "image/svg+xml",
        },
      ],
      apple: {
--      url: "https://assets.chanhdai.com/images/apple-touch-icon.png",
+-      url: "/logo.jpg",
 +      url: withBasePath("/logo.jpg"),
        type: "image/png",
        sizes: "180x180",
      },
 diff --git a/src/app/manifest.ts b/src/app/manifest.ts
-index 12fb5ef..a96991a 100644
+index 1d9a3ba..a96991a 100644
 --- a/src/app/manifest.ts
 +++ b/src/app/manifest.ts
 @@ -1,6 +1,7 @@
@@ -145,33 +96,32 @@ index 12fb5ef..a96991a 100644
  
  export default function manifest(): MetadataRoute.Manifest {
    return {
-@@ -9,59 +10,61 @@ export default function manifest(): MetadataRoute.Manifest {
+@@ -9,55 +10,55 @@ export default function manifest(): MetadataRoute.Manifest {
      description: SITE_INFO.description,
      icons: [
        {
--        src: "https://assets.chanhdai.com/images/icon-vector.svg",
--        type: "image/svg+xml",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
-+        type: "image/jpeg",
+         type: "image/jpeg",
          sizes: "any",
          purpose: "any",
        },
        {
--        src: "https://assets.chanhdai.com/images/icon-192x192.png",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
          type: "image/png",
          sizes: "192x192",
          purpose: "any",
        },
        {
--        src: "https://assets.chanhdai.com/images/icon-512x512.png",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
          type: "image/png",
          sizes: "512x512",
          purpose: "any",
        },
        {
--        src: "https://assets.chanhdai.com/images/maskable-icon.png",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
          type: "image/png",
          sizes: "512x512",
@@ -187,201 +137,86 @@ index 12fb5ef..a96991a 100644
 +    scope: withBasePath("/"),
      screenshots: [
        {
--        src: "https://assets.chanhdai.com/images/screenshot-mobile-dark.webp",
--        type: "image/webp",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
-+        type: "image/jpeg",
+         type: "image/jpeg",
          sizes: "440x956",
          form_factor: "narrow",
        },
        {
--        src: "https://assets.chanhdai.com/images/screenshot-mobile-light.webp",
--        type: "image/webp",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
-+        type: "image/jpeg",
+         type: "image/jpeg",
          sizes: "440x956",
          form_factor: "narrow",
        },
        {
--        src: "https://assets.chanhdai.com/images/screenshot-desktop-dark.webp",
--        type: "image/webp",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
-+        type: "image/jpeg",
+         type: "image/jpeg",
          sizes: "1920x1080",
          form_factor: "wide",
        },
        {
--        src: "https://assets.chanhdai.com/images/screenshot-desktop-light.webp",
--        type: "image/webp",
+-        src: "/logo.jpg",
 +        src: withBasePath("/logo.jpg"),
-+        type: "image/jpeg",
+         type: "image/jpeg",
          sizes: "1920x1080",
          form_factor: "wide",
-       },
-     ],
-   };
- }
-+
-+export const dynamic = "force-static";
 diff --git a/src/components/brand-context-menu.tsx b/src/components/brand-context-menu.tsx
-index 0706e08..152f667 100644
+index 556a28f..152f667 100644
 --- a/src/components/brand-context-menu.tsx
 +++ b/src/components/brand-context-menu.tsx
-@@ -5,10 +5,11 @@ import Link from "next/link";
+@@ -5,6 +5,7 @@ import Link from "next/link";
  import { useTheme } from "next-themes";
  import { toast } from "sonner";
  
 +import { withBasePath } from "@/utils/asset";
  import { copyText } from "@/utils/copy";
  
--import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark";
--import { getWordmarkSVG } from "./chanhdai-wordmark";
-+import { BrandMark, getMarkSVG } from "./brand-mark";
-+import { getWordmarkSVG } from "./brand-wordmark";
- import {
-   ContextMenu,
-   ContextMenuContent,
-@@ -31,7 +32,7 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
-             toast.success("Copied Mark as SVG");
-           }}
-         >
--          <ChanhDaiMark />
-+          <BrandMark />
-           Copy Mark as SVG
-         </ContextMenuItem>
- 
-@@ -49,14 +50,14 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
+ import { BrandMark, getMarkSVG } from "./brand-mark";
+@@ -56,7 +57,7 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
          </ContextMenuItem>
  
          <ContextMenuItem asChild>
--          <Link href="/blog/chanhdai-brand">
-+          <Link href="/blog/welcome">
-             <TriangleDashedIcon />
-             Brand Guidelines
-           </Link>
-         </ContextMenuItem>
- 
-         <ContextMenuItem asChild>
--          <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
+-          <a href="/logo.jpg" download>
 +          <a href={withBasePath("/logo.jpg")} download>
              <DownloadIcon />
              Download Brand Assets
            </a>
 diff --git a/src/components/command-menu.tsx b/src/components/command-menu.tsx
-index 8abb4cf..5fca950 100644
+index f5becb4..5fca950 100644
 --- a/src/components/command-menu.tsx
 +++ b/src/components/command-menu.tsx
-@@ -36,9 +36,10 @@ import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links";
+@@ -36,6 +36,7 @@ import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links";
  import { useSound } from "@/hooks/use-sound";
  import { cn } from "@/lib/utils";
  import { copyText } from "@/utils/copy";
 +import { withBasePath } from "@/utils/asset";
  
--import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark";
--import { getWordmarkSVG } from "./chanhdai-wordmark";
-+import { BrandMark, getMarkSVG } from "./brand-mark";
-+import { getWordmarkSVG } from "./brand-wordmark";
- import { ComponentIcon, Icons } from "./icons";
- import { Button } from "./ui/button";
- import { Separator } from "./ui/separator";
-@@ -57,12 +58,7 @@ const MENU_LINKS: CommandLinkItem[] = [
-   {
-     title: "Portfolio",
-     href: "/",
--    icon: ChanhDaiMark,
--  },
--  {
--    title: "Components",
--    href: "/components",
--    icon: Icons.react,
-+    icon: BrandMark,
-   },
-   {
-     title: "Blog",
-@@ -282,7 +278,7 @@ export function CommandMenu({ posts }: { posts: Post[] }) {
-                 );
-               }}
-             >
--              <ChanhDaiMark />
-+              <BrandMark />
-               Copy Mark as SVG
-             </CommandItem>
- 
-@@ -299,14 +295,14 @@ export function CommandMenu({ posts }: { posts: Post[] }) {
-             </CommandItem>
- 
-             <CommandItem
--              onSelect={() => handleOpenLink("/blog/chanhdai-brand")}
-+              onSelect={() => handleOpenLink("/blog/welcome")}
-             >
-               <TriangleDashedIcon />
-               Brand Guidelines
+ import { BrandMark, getMarkSVG } from "./brand-mark";
+ import { getWordmarkSVG } from "./brand-wordmark";
+@@ -301,7 +302,7 @@ export function CommandMenu({ posts }: { posts: Post[] }) {
              </CommandItem>
  
              <CommandItem asChild>
--              <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
+-              <a href="/logo.jpg" download>
 +              <a href={withBasePath("/logo.jpg")} download>
                  <DownloadIcon />
                  Download Brand Assets
                </a>
-@@ -443,7 +439,7 @@ function CommandMenuFooter() {
-       <div className="flex h-10" />
- 
-       <div className="absolute inset-x-0 bottom-0 flex h-10 items-center justify-between gap-2 border-t bg-zinc-100/30 px-4 text-xs font-medium dark:bg-zinc-800/30">
--        <ChanhDaiMark className="size-6 text-muted-foreground" aria-hidden />
-+        <BrandMark className="size-6 text-muted-foreground" aria-hidden />
- 
-         <div className="flex shrink-0 items-center gap-2">
-           <span>{ENTER_ACTION_LABELS[selectedCommandKind]}</span>
 diff --git a/src/config/site.ts b/src/config/site.ts
-index 2b0b6ff..8a64100 100644
+index 3a621f0..8a64100 100644
 --- a/src/config/site.ts
 +++ b/src/config/site.ts
-@@ -3,8 +3,9 @@ import type { NavItem } from "@/types/nav";
- 
- export const SITE_INFO = {
+@@ -5,7 +5,7 @@ export const SITE_INFO = {
    name: USER.displayName,
--  url: process.env.APP_URL || "https://chanhdai.com",
+   // Placeholder until a custom domain is connected.
+   url: process.env.APP_URL || "https://amirzamani1l.github.io/personal-website",
 -  ogImage: USER.ogImage,
-+  // Placeholder until a custom domain is connected.
-+  url: process.env.APP_URL || "https://amirzamani1l.github.io/personal-website",
 +  ogImage: `${process.env.APP_URL || "https://amirzamani1l.github.io/personal-website"}${USER.ogImage}`,
    description: USER.bio,
    keywords: USER.keywords,
- };
-@@ -15,26 +16,17 @@ export const META_THEME_COLORS = {
- };
- 
- export const MAIN_NAV: NavItem[] = [
--  {
--    title: "Portfolio",
--    href: "/",
--  },
--  {
--    title: "Components",
--    href: "/components",
--  },
--  {
--    title: "Blog",
--    href: "/blog",
--  },
-+  { title: "Portfolio", href: "/" },
-+  { title: "Blog", href: "/blog" },
- ];
- 
--export const GITHUB_USERNAME = "ncdai";
--export const SOURCE_CODE_GITHUB_REPO = "ncdai/chanhdai.com";
--export const SOURCE_CODE_GITHUB_URL = "https://github.com/ncdai/chanhdai.com";
-+export const GITHUB_USERNAME = "Amirzamani1l";
-+export const SOURCE_CODE_GITHUB_REPO = "Amirzamani1l/personal-website";
-+export const SOURCE_CODE_GITHUB_URL =
-+  "https://github.com/Amirzamani1l/personal-website";
- 
- export const UTM_PARAMS = {
--  utm_source: "chanhdai.com",
-+  utm_source: "amirzamani1l.github.io",
-   utm_medium: "referral",
-   utm_campaign: "portfolio",
  };
 diff --git a/src/features/blog/components/post-item.tsx b/src/features/blog/components/post-item.tsx
 index 9fedace..118aadb 100644
@@ -464,7 +299,7 @@ index c381ac8..6648cae 100644
        </IntroItemContent>
      </IntroItem>
 diff --git a/src/features/portfolio/components/profile-header.tsx b/src/features/portfolio/components/profile-header.tsx
-index 9c5dca0..932ef1d 100644
+index 6eb8a4f..932ef1d 100644
 --- a/src/features/portfolio/components/profile-header.tsx
 +++ b/src/features/portfolio/components/profile-header.tsx
 @@ -1,4 +1,5 @@
@@ -473,7 +308,7 @@ index 9c5dca0..932ef1d 100644
  import { FlipSentences } from "@/registry/flip-sentences";
  
  import { PronounceMyName } from "./pronounce-my-name";
-@@ -12,42 +13,29 @@ export function ProfileHeader() {
+@@ -12,7 +13,7 @@ export function ProfileHeader() {
            <img
              className="size-32 rounded-full ring-1 ring-border ring-offset-2 ring-offset-background select-none sm:size-40"
              alt={`${USER.displayName}'s avatar`}
@@ -482,34 +317,7 @@ index 9c5dca0..932ef1d 100644
              fetchPriority="high"
            />
          </div>
- 
-         <a
--          href="https://vietnam.gov.vn/about-viet-nam"
-+          href="https://en.wikipedia.org/wiki/Iran"
-           target="_blank"
-           rel="noreferrer"
-           className="absolute top-0 -left-px"
-         >
--          {/* Flag of Viet Nam */}
--          <svg
--            className="h-8 sm:h-9"
--            viewBox="0 0 30 20"
--            xmlns="http://www.w3.org/2000/svg"
--          >
--            <title>Flag of Viet Nam</title>
--            <rect width="30" height="20" fill="#F00" />
--            <polygon
--              points="15,4 11.47,14.85 20.71,8.15 9.29,8.15 18.53,14.85"
--              fill="#FFEB00"
--            />
-+          {/* Flag of Iran */}
-+          <svg className="h-8 sm:h-9" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
-+            <title>Flag of Iran</title>
-+            <rect width="30" height="20" fill="#fff" />
-+            <rect width="30" height="6.67" fill="#239F40" />
-+            <rect y="13.33" width="30" height="6.67" fill="#DA0000" />
-           </svg>
-         </a>
+@@ -34,14 +35,7 @@ export function ProfileHeader() {
        </div>
  
        <div className="flex flex-1 flex-col">
