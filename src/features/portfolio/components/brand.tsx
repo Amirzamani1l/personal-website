@@ -1,7 +1,7 @@
 import dynamic from "next/dynamic";
 
 import { BrandMark } from "@/components/brand-mark";
-import { BrandWordmark } from "@/components/brand-wordmark";
+import { IsometricMarginArtwork } from "@/components/isometric-margin";
 
 import { Panel, PanelHeader, PanelTitle } from "./panel";
 
@@ -25,7 +25,7 @@ export function Brand() {
           </div>
 
           <div className="screen-line-after flex items-center justify-center pr-8 after:z-1">
-            <BrandMark className="h-8 w-auto sm:h-12" />
+            <BrandMark className="h-16 w-auto sm:h-20" />
           </div>
 
           <div className="flex h-28 items-center justify-center border-r border-dashed border-edge bg-background">
@@ -35,7 +35,7 @@ export function Brand() {
           </div>
 
           <div className="screen-line-after flex items-center justify-center pr-8 after:z-1">
-            <BrandWordmark className="h-6 w-auto sm:h-10" />
+            <div className="h-20 w-full max-w-xl px-2 sm:h-24 sm:px-0 text-zinc-800 dark:text-zinc-100"><IsometricMarginArtwork /></div>
           </div>
         </div>
       </BrandContextMenu>

@@ -2,122 +2,82 @@ import { BrandContextMenu } from "@/components/brand-context-menu";
 import { cn } from "@/lib/utils";
 
 /**
- * Isometric extruded "MARGIN" artwork, drawn as inline SVG so it follows
- * the current text color in both light and dark mode. The word is layered
- * along an up-right extrusion vector: hatched copies form the side faces,
- * and the front face is filled with the page background.
+ * Scary cover: a shadowy figure pacing slowly behind a frosted, dotted
+ * layer — like someone is back there, watching. Pure CSS/SVG, monochrome,
+ * respects prefers-reduced-motion.
  */
-function IsometricMarginArtwork() {
-  const layers = Array.from({ length: 18 }, (_, i) => 18 - i);
+const coverStyles = `
+@keyframes cover-pace {
+  0% { transform: translateX(-16%) scale(1); }
+  38% { transform: translateX(10%) scale(1.04); }
+  52% { transform: translateX(14%) scale(1.16); }
+  64% { transform: translateX(12%) scale(1.05); }
+  100% { transform: translateX(-6%) scale(1); }
+}
+@keyframes cover-head {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  30% { transform: rotate(-7deg) translateY(2%); }
+  55% { transform: rotate(9deg) translateY(4%); }
+  78% { transform: rotate(-3deg) translateY(1%); }
+}
+@keyframes cover-eyes {
+  0%, 88%, 100% { opacity: 0; }
+  90%, 96% { opacity: 0.9; }
+}
+@keyframes cover-flicker {
+  0%, 100% { opacity: 0; }
+  91% { opacity: 0; }
+  92% { opacity: 0.14; }
+  93% { opacity: 0; }
+  95% { opacity: 0.1; }
+  96% { opacity: 0; }
+}
+@keyframes cover-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.025); }
+}
+.cover-figure { animation: cover-pace 26s ease-in-out infinite alternate; transform-origin: 50% 100%; will-change: transform; }
+.cover-head { animation: cover-head 13s ease-in-out infinite; transform-origin: 50% 32%; transform-box: fill-box; }
+.cover-body { animation: cover-breathe 5.5s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+.cover-eyes { animation: cover-eyes 17s linear infinite; }
+.cover-flicker { animation: cover-flicker 11s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cover-figure, .cover-head, .cover-body, .cover-eyes, .cover-flicker { animation: none !important; }
+  .cover-eyes { opacity: 0.55; }
+}
+`;
 
+function ShadowFigure() {
   return (
     <svg
-      viewBox="0 0 768 256"
-      className="h-full w-full"
+      viewBox="0 0 300 360"
+      className="h-[135%] w-auto max-w-[80vw]"
       role="img"
-      aria-label="MARGIN"
-      preserveAspectRatio="xMidYMid meet"
+      aria-label="A shadowy figure standing behind the cover"
+      preserveAspectRatio="xMidYMax meet"
     >
       <defs>
-        <pattern
-          id="cover-hatch"
-          width="7"
-          height="7"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <rect width="7" height="7" fill="var(--background)" />
-          <line
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="7"
-            stroke="currentColor"
-            strokeWidth="1"
-            opacity="0.45"
-          />
-        </pattern>
+        <filter id="cover-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.2" />
+        </filter>
+        <linearGradient id="cover-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#000" stopOpacity="0.92" />
+          <stop offset="75%" stopColor="#000" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#000" stopOpacity="0.35" />
+        </linearGradient>
       </defs>
-
-      {/* Dimension annotation across the top */}
-      <g stroke="currentColor" strokeWidth="0.75" opacity="0.5">
-        <line x1="24" y1="26" x2="744" y2="26" />
-        <line x1="24" y1="20" x2="24" y2="32" />
-        <line x1="744" y1="20" x2="744" y2="32" />
-        <line x1="24" y1="26" x2="40" y2="26" strokeWidth="1.5" />
-        <line x1="728" y1="26" x2="744" y2="26" strokeWidth="1.5" />
+      <g className="cover-body" filter="url(#cover-blur)" fill="url(#cover-fade)">
+        <path d="M96 150 C78 210 70 285 74 352 L92 354 C90 292 96 224 108 168 Z" />
+        <path d="M204 150 C222 210 230 285 226 352 L208 354 C210 292 204 224 192 168 Z" />
+        <path d="M150 118 C112 118 92 140 88 178 C84 226 88 300 92 360 L208 360 C212 300 216 226 212 178 C208 140 188 118 150 118 Z" />
+        <rect x="138" y="96" width="24" height="34" rx="8" />
       </g>
-      <rect x="362" y="12" width="44" height="16" fill="var(--background)" />
-      <text
-        x="384"
-        y="24"
-        textAnchor="middle"
-        fill="currentColor"
-        opacity="0.65"
-        fontSize="11"
-        className="font-mono"
-      >
-        768
-      </text>
-
-      {/* Angle annotation, top right */}
-      <g stroke="currentColor" strokeWidth="0.75" opacity="0.5" fill="none">
-        <line x1="676" y1="86" x2="724" y2="58" />
-        <line x1="676" y1="86" x2="724" y2="86" strokeDasharray="3 3" />
-        <path d="M 706 86 A 30 30 0 0 0 702 71" />
-      </g>
-      <text
-        x="712"
-        y="64"
-        fill="currentColor"
-        opacity="0.65"
-        fontSize="11"
-        className="font-mono"
-      >
-        30°
-      </text>
-
-      {/* Extruded side faces (hatched) */}
-      {layers.map((i) => (
-        <text
-          key={i}
-          x={384 + i * 1.9}
-          y={205 - i * 1.35}
-          textAnchor="middle"
-          fontSize="148"
-          fontWeight="800"
-          letterSpacing="2"
-          fill="url(#cover-hatch)"
-          stroke="currentColor"
-          strokeWidth="1"
-          opacity="0.85"
-          className="font-sans select-none"
-        >
-          MARGIN
-        </text>
-      ))}
-
-      {/* Front face */}
-      <text
-        x="384"
-        y="205"
-        textAnchor="middle"
-        fontSize="148"
-        fontWeight="800"
-        letterSpacing="2"
-        fill="var(--background)"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        className="font-sans select-none"
-      >
-        MARGIN
-      </text>
-
-      {/* Baseline annotation */}
-      <g stroke="currentColor" strokeWidth="0.75" opacity="0.4">
-        <line x1="88" y1="222" x2="680" y2="222" strokeDasharray="4 4" />
-        <line x1="88" y1="210" x2="88" y2="230" />
-        <line x1="680" y1="210" x2="680" y2="230" />
+      <g className="cover-head" filter="url(#cover-blur)">
+        <ellipse cx="150" cy="66" rx="34" ry="44" fill="#000" fillOpacity="0.94" />
+        <g className="cover-eyes" fill="#e4e4e7">
+          <ellipse cx="137" cy="66" rx="3.4" ry="2.2" />
+          <ellipse cx="163" cy="66" rx="3.4" ry="2.2" />
+        </g>
       </g>
     </svg>
   );
@@ -128,18 +88,37 @@ export function ProfileCover() {
     <BrandContextMenu>
       <div
         className={cn(
-          "aspect-2/1 border-x border-edge select-none sm:aspect-3/1",
-          "flex items-center justify-center text-zinc-800 dark:text-zinc-100",
+          "aspect-[16/10] border-x border-edge select-none sm:aspect-3/1",
+          "relative overflow-hidden",
           "screen-line-before screen-line-after before:-top-px after:-bottom-px",
-          "bg-black/0.75 bg-[radial-gradient(var(--pattern-foreground)_1px,transparent_0)] bg-size-[10px_10px] bg-center [--pattern-foreground:var(--color-zinc-950)]/5 dark:bg-white/0.75 dark:[--pattern-foreground:var(--color-white)]/5"
+          "bg-zinc-100 dark:bg-zinc-950"
         )}
       >
+        <style>{coverStyles}</style>
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(ellipse_55%_80%_at_50%_38%,rgba(0,0,0,0.16),transparent_70%)] dark:bg-[radial-gradient(ellipse_55%_80%_at_50%_38%,rgba(255,255,255,0.13),transparent_70%)]"
+        />
         <span
           id="js-cover-mark"
-          className="flex h-full w-full items-center justify-center px-2"
+          className="absolute inset-0 flex items-end justify-center"
         >
-          <IsometricMarginArtwork />
+          <span className="cover-figure flex h-full items-end justify-center opacity-70 dark:opacity-90">
+            <ShadowFigure />
+          </span>
         </span>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 backdrop-blur-[1.5px] bg-[radial-gradient(var(--pattern-foreground)_1px,transparent_0)] bg-size-[10px_10px] bg-center [--pattern-foreground:var(--color-zinc-950)]/10 dark:[--pattern-foreground:var(--color-white)]/10"
+        />
+        <div
+          aria-hidden
+          className="cover-flicker pointer-events-none absolute inset-0 bg-white"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.28)_100%)] dark:bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(0,0,0,0.65)_100%)]"
+        />
       </div>
     </BrandContextMenu>
   );

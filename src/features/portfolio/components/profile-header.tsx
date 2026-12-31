@@ -3,7 +3,6 @@ import { withBasePath } from "@/utils/asset";
 import { FlipSentences } from "@/registry/flip-sentences";
 
 import { PronounceMyName } from "./pronounce-my-name";
-import { VerifiedIcon } from "./verified-icon";
 
 export function ProfileHeader() {
   return (
@@ -26,11 +25,6 @@ export function ProfileHeader() {
           <h1 className="flex items-center pl-4 text-3xl font-semibold">
             {USER.displayName}
             &nbsp;
-            <VerifiedIcon
-              className="size-[0.6em] translate-y-px text-info select-none"
-              aria-label="Verified"
-            />
-            &nbsp;
             <PronounceMyName
               className="translate-y-px"
               name={USER.displayName}
@@ -39,7 +33,7 @@ export function ProfileHeader() {
           </h1>
 
           <div className="h-12 border-t border-edge py-1 pl-4 sm:h-auto">
-            <FlipSentences className="font-mono text-sm text-balance text-muted-foreground">
+            <FlipSentences className="font-mono text-[13px] text-balance sm:text-sm text-muted-foreground">
               {USER.flipSentences}
             </FlipSentences>
           </div>
