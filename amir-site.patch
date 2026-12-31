@@ -1,0 +1,94 @@
+diff --git a/src/app/(app)/(docs)/blog/[slug]/page.tsx b/src/app/(app)/(docs)/blog/[slug]/page.tsx
+index b65d8ce..6790f64 100644
+--- a/src/app/(app)/(docs)/blog/[slug]/page.tsx
++++ b/src/app/(app)/(docs)/blog/[slug]/page.tsx
+@@ -22,6 +22,7 @@ import {
+ import type { Post } from "@/features/blog/types/post";
+ import { USER } from "@/features/portfolio/data/user";
+ import { cn } from "@/lib/utils";
++import { withBasePath } from "@/utils/asset";
+ 
+ export async function generateStaticParams() {
+   const posts = getAllPosts();
+@@ -185,6 +186,17 @@ export default async function Page({
+ 
+         <p className="text-muted-foreground">{post.metadata.description}</p>
+ 
++        {post.metadata.image && (
++          // eslint-disable-next-line @next/next/no-img-element
++          <img
++            src={withBasePath(post.metadata.image)}
++            alt={post.metadata.title}
++            width={1200}
++            height={630}
++            className="aspect-[1200/630] w-full rounded-xl border border-edge object-cover"
++          />
++        )}
++
+         <InlineTOC items={toc} />
+ 
+         <div>
+diff --git a/src/components/site-header-mark.tsx b/src/components/site-header-mark.tsx
+index 58a4830..2aa576b 100644
+--- a/src/components/site-header-mark.tsx
++++ b/src/components/site-header-mark.tsx
+@@ -1,53 +1,10 @@
+-"use client";
+-
+-import { useMotionValueEvent, useScroll } from "motion/react";
+-import { usePathname } from "next/navigation";
+-import { useEffect, useRef, useState } from "react";
+-
+ import { BrandMark } from "./brand-mark";
+ 
+-const calcDistance = (el: HTMLElement) => {
+-  const rect = el.getBoundingClientRect();
+-  const scrollTop = document.documentElement.scrollTop;
+-  const headerHeight = 56;
+-  return scrollTop + rect.top + rect.height - headerHeight;
+-};
+-
+-function BrandMarkMotion() {
+-  const { scrollY } = useScroll();
+-  const [visible, setVisible] = useState(false);
+-  const distanceRef = useRef(160);
+-
+-  useMotionValueEvent(scrollY, "change", (latestValue) => {
+-    setVisible(latestValue >= distanceRef.current);
+-  });
+-
+-  useEffect(() => {
+-    const coverMark = document.getElementById("js-cover-mark");
+-    if (!coverMark) return;
+-
+-    distanceRef.current = calcDistance(coverMark);
+-
+-    const resizeObserver = new ResizeObserver(() => {
+-      distanceRef.current = calcDistance(coverMark);
+-    });
+-    resizeObserver.observe(coverMark);
+-
+-    return () => {
+-      resizeObserver.disconnect();
+-    };
+-  }, []);
+-
+-  return (
+-    <BrandMark
+-      data-visible={visible}
+-      className="translate-y-2 opacity-0 transition-[opacity,translate] duration-300 data-[visible=true]:translate-y-0 data-[visible=true]:opacity-100"
+-    />
+-  );
+-}
+-
++/**
++ * Header logo is always visible, including at the top of the homepage
++ * over the cover. BrandMark is theme-aware: black logo in light mode,
++ * white logo in dark mode.
++ */
+ export function SiteHeaderMark() {
+-  const pathname = usePathname();
+-  const isHome = ["/", "/index"].includes(pathname);
+-  return isHome ? <BrandMarkMotion /> : <BrandMark />;
++  return <BrandMark />;
+ }
