@@ -26,6 +26,8 @@ export function useSound(url: string) {
   const bufferRef = useRef<AudioBuffer | null>(null);
 
   useEffect(() => {
+    if (!url) return;
+
     const AudioContextClass =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })

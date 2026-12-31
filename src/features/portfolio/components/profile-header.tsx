@@ -30,15 +30,12 @@ export function ProfileHeader() {
               className="size-[0.6em] translate-y-px text-info select-none"
               aria-label="Verified"
             />
-            {USER.namePronunciationUrl && (
-              <>
-                &nbsp;
-                <PronounceMyName
-                  className="translate-y-px"
-                  namePronunciationUrl={USER.namePronunciationUrl}
-                />
-              </>
-            )}
+            &nbsp;
+            <PronounceMyName
+              className="translate-y-px"
+              name={USER.displayName}
+              namePronunciationUrl={USER.namePronunciationUrl}
+            />
           </h1>
 
           <div className="h-12 border-t border-edge py-1 pl-4 sm:h-auto">

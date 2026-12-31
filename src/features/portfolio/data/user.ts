@@ -8,11 +8,7 @@ export const USER: User = {
   gender: "male",
   pronouns: "he/him",
   bio: "Software Engineer | Python & C++ | Computer Vision · Embedded Systems & IoT — building intelligent systems and open-source tools.",
-  flipSentences: [
-    "Building intelligent systems and open-source tools.",
-    "Computer Vision · Embedded Systems & IoT",
-    "Founder of MARGIN Labs",
-  ],
+  flipSentences: ["Software Engineer"],
   address: "Chalus, Mazandaran, Iran",
   phoneNumber: "",
   email: "YW1pcnphbWFuaTFsLmRldkBnbWFpbC5jb20=",
@@ -21,11 +17,13 @@ export const USER: User = {
   jobs: [
     {
       title: "Intelligent Systems & Automation Developer",
-      company: "Self-employed · MARGIN Labs",
+      company: "MARGIN Labs",
       website: "https://github.com/margin-labs-ai",
     },
   ],
   about: `
+Building intelligent systems and open-source tools.
+
 - **Software Engineer** with **5+ years of hands-on experience** in **Python** and **C++**, focused on embedded systems, computer vision, and backend development.
 - Designed and built **REOS**, a comprehensive smart-home management system — layered architecture, an AIMD-based algorithm for traffic/congestion control, WAL/SQLite for reliable data storage, JWT-based authentication, and a Flask REST API with rate limiting and bot detection. The system controls dozens of smart devices.
 - Represented **Iran** at the **FIRST Global Challenge 2024**, placing **2nd internationally**, and won **3rd place** in a university invention competition.
