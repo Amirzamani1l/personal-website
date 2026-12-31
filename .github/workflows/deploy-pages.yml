@@ -18,14 +18,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
         run: npm install --ignore-scripts --legacy-peer-deps
       - name: Build static export
-        run: npm run build
         env:
           STATIC_EXPORT: "1"
           BASE_PATH: /personal-website
+        run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
