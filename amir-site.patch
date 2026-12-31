@@ -1,0 +1,566 @@
+diff --git a/next.config.ts b/next.config.ts
+index 25aae2f..986b981 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -2,18 +2,24 @@ import type { NextConfig } from "next";
+ import path from "path";
+ 
+ const nextConfig: NextConfig = {
++  output: process.env.STATIC_EXPORT === "1" ? "export" : undefined,
++  basePath: process.env.BASE_PATH || undefined,
++  env: {
++    NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || "",
++  },
+   reactStrictMode: true,
+   transpilePackages: ["next-mdx-remote"],
+-  allowedDevOrigins: ["chanhdai-macbook.local"],
++  
+   turbopack: {
+     root: path.join(__dirname, "."),
+   },
+   devIndicators: false,
+   images: {
++    unoptimized: process.env.STATIC_EXPORT === "1",
+     remotePatterns: [
+       {
+         protocol: "https",
+-        hostname: "assets.chanhdai.com",
++        hostname: "avatars.githubusercontent.com",
+         port: "",
+       },
+     ],
+@@ -25,10 +31,6 @@ const nextConfig: NextConfig = {
+         source: "/blog/:slug.mdx",
+         destination: "/blog.mdx/:slug",
+       },
+-      {
+-        source: "/components/:slug.mdx",
+-        destination: "/blog.mdx/:slug",
+-      },
+     ];
+   },
+   // async headers() {
+diff --git a/src/app/(app)/(docs)/blog/[slug]/page.tsx b/src/app/(app)/(docs)/blog/[slug]/page.tsx
+index 6c62246..b65d8ce 100644
+--- a/src/app/(app)/(docs)/blog/[slug]/page.tsx
++++ b/src/app/(app)/(docs)/blog/[slug]/page.tsx
+@@ -45,7 +45,9 @@ export async function generateMetadata({
+   const { title, description, image, createdAt, updatedAt } = post.metadata;
+ 
+   const postUrl = getPostUrl(post);
+-  const ogImage = image || `/og/simple?title=${encodeURIComponent(title)}`;
++  const ogImage = image
++    ? new URL(image.replace(/^\//, ""), SITE_INFO.url + "/").toString()
++    : SITE_INFO.ogImage;
+ 
+   return {
+     title,
+@@ -78,9 +80,12 @@ function getPageJsonLd(post: Post): WithContext<PageSchema> {
+     "@type": "BlogPosting",
+     headline: post.metadata.title,
+     description: post.metadata.description,
+-    image:
+-      post.metadata.image ||
+-      `/og/simple?title=${encodeURIComponent(post.metadata.title)}`,
++    image: post.metadata.image
++      ? new URL(
++          post.metadata.image.replace(/^\//, ""),
++          SITE_INFO.url + "/"
++        ).toString()
++      : SITE_INFO.ogImage,
+     url: `${SITE_INFO.url}${getPostUrl(post)}`,
+     datePublished: dayjs(post.metadata.createdAt).toISOString(),
+     dateModified: dayjs(post.metadata.updatedAt).toISOString(),
+@@ -88,7 +93,7 @@ function getPageJsonLd(post: Post): WithContext<PageSchema> {
+       "@type": "Person",
+       name: USER.displayName,
+       identifier: USER.username,
+-      image: USER.avatar,
++      image: new URL(USER.avatar.replace(/^\//, ""), SITE_INFO.url + "/").toString(),
+     },
+   };
+ }
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 7ddbf7d..45db077 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -10,6 +10,7 @@ import { Providers } from "@/components/providers";
+ import { META_THEME_COLORS, SITE_INFO } from "@/config/site";
+ import { USER } from "@/features/portfolio/data/user";
+ import { fontMono, fontSans } from "@/lib/fonts";
++import { withBasePath } from "@/utils/asset";
+ 
+ function getWebSiteJsonLd(): WithContext<WebSite> {
+   return {
+@@ -49,11 +50,11 @@ export const metadata: Metadata = {
+   keywords: SITE_INFO.keywords,
+   authors: [
+     {
+-      name: "ncdai",
++      name: "Amir Zamani",
+       url: SITE_INFO.url,
+     },
+   ],
+-  creator: "ncdai",
++  creator: "Amir Zamani",
+   openGraph: {
+     siteName: SITE_INFO.name,
+     url: "/",
+@@ -73,22 +74,22 @@ export const metadata: Metadata = {
+   },
+   twitter: {
+     card: "summary_large_image",
+-    creator: "@iamncdai", // Twitter username
++    creator: "@Amirzamani1l",
+     images: [SITE_INFO.ogImage],
+   },
+   icons: {
+     icon: [
+       {
+-        url: "https://assets.chanhdai.com/images/favicon.ico",
++        url: withBasePath("/logo.jpg"),
+         sizes: "any",
+       },
+       {
+-        url: "https://assets.chanhdai.com/images/favicon.svg",
++        url: withBasePath("/logo.jpg"),
+         type: "image/svg+xml",
+       },
+     ],
+     apple: {
+-      url: "https://assets.chanhdai.com/images/apple-touch-icon.png",
++      url: withBasePath("/logo.jpg"),
+       type: "image/png",
+       sizes: "180x180",
+     },
+diff --git a/src/app/manifest.ts b/src/app/manifest.ts
+index 12fb5ef..a96991a 100644
+--- a/src/app/manifest.ts
++++ b/src/app/manifest.ts
+@@ -1,6 +1,7 @@
+ import type { MetadataRoute } from "next";
+ 
+ import { SITE_INFO } from "@/config/site";
++import { withBasePath } from "@/utils/asset";
+ 
+ export default function manifest(): MetadataRoute.Manifest {
+   return {
+@@ -9,59 +10,61 @@ export default function manifest(): MetadataRoute.Manifest {
+     description: SITE_INFO.description,
+     icons: [
+       {
+-        src: "https://assets.chanhdai.com/images/icon-vector.svg",
+-        type: "image/svg+xml",
++        src: withBasePath("/logo.jpg"),
++        type: "image/jpeg",
+         sizes: "any",
+         purpose: "any",
+       },
+       {
+-        src: "https://assets.chanhdai.com/images/icon-192x192.png",
++        src: withBasePath("/logo.jpg"),
+         type: "image/png",
+         sizes: "192x192",
+         purpose: "any",
+       },
+       {
+-        src: "https://assets.chanhdai.com/images/icon-512x512.png",
++        src: withBasePath("/logo.jpg"),
+         type: "image/png",
+         sizes: "512x512",
+         purpose: "any",
+       },
+       {
+-        src: "https://assets.chanhdai.com/images/maskable-icon.png",
++        src: withBasePath("/logo.jpg"),
+         type: "image/png",
+         sizes: "512x512",
+         purpose: "maskable",
+       },
+     ],
+-    id: "/?utm_source=pwa",
+-    start_url: "/?utm_source=pwa",
++    id: `${withBasePath("/")}?utm_source=pwa`,
++    start_url: `${withBasePath("/")}?utm_source=pwa`,
+     display: "standalone",
+-    scope: "/",
++    scope: withBasePath("/"),
+     screenshots: [
+       {
+-        src: "https://assets.chanhdai.com/images/screenshot-mobile-dark.webp",
+-        type: "image/webp",
++        src: withBasePath("/logo.jpg"),
++        type: "image/jpeg",
+         sizes: "440x956",
+         form_factor: "narrow",
+       },
+       {
+-        src: "https://assets.chanhdai.com/images/screenshot-mobile-light.webp",
+-        type: "image/webp",
++        src: withBasePath("/logo.jpg"),
++        type: "image/jpeg",
+         sizes: "440x956",
+         form_factor: "narrow",
+       },
+       {
+-        src: "https://assets.chanhdai.com/images/screenshot-desktop-dark.webp",
+-        type: "image/webp",
++        src: withBasePath("/logo.jpg"),
++        type: "image/jpeg",
+         sizes: "1920x1080",
+         form_factor: "wide",
+       },
+       {
+-        src: "https://assets.chanhdai.com/images/screenshot-desktop-light.webp",
+-        type: "image/webp",
++        src: withBasePath("/logo.jpg"),
++        type: "image/jpeg",
+         sizes: "1920x1080",
+         form_factor: "wide",
+       },
+     ],
+   };
+ }
++
++export const dynamic = "force-static";
+diff --git a/src/components/brand-context-menu.tsx b/src/components/brand-context-menu.tsx
+index 0706e08..152f667 100644
+--- a/src/components/brand-context-menu.tsx
++++ b/src/components/brand-context-menu.tsx
+@@ -5,10 +5,11 @@ import Link from "next/link";
+ import { useTheme } from "next-themes";
+ import { toast } from "sonner";
+ 
++import { withBasePath } from "@/utils/asset";
+ import { copyText } from "@/utils/copy";
+ 
+-import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark";
+-import { getWordmarkSVG } from "./chanhdai-wordmark";
++import { BrandMark, getMarkSVG } from "./brand-mark";
++import { getWordmarkSVG } from "./brand-wordmark";
+ import {
+   ContextMenu,
+   ContextMenuContent,
+@@ -31,7 +32,7 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
+             toast.success("Copied Mark as SVG");
+           }}
+         >
+-          <ChanhDaiMark />
++          <BrandMark />
+           Copy Mark as SVG
+         </ContextMenuItem>
+ 
+@@ -49,14 +50,14 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
+         </ContextMenuItem>
+ 
+         <ContextMenuItem asChild>
+-          <Link href="/blog/chanhdai-brand">
++          <Link href="/blog/welcome">
+             <TriangleDashedIcon />
+             Brand Guidelines
+           </Link>
+         </ContextMenuItem>
+ 
+         <ContextMenuItem asChild>
+-          <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
++          <a href={withBasePath("/logo.jpg")} download>
+             <DownloadIcon />
+             Download Brand Assets
+           </a>
+diff --git a/src/components/command-menu.tsx b/src/components/command-menu.tsx
+index 8abb4cf..5fca950 100644
+--- a/src/components/command-menu.tsx
++++ b/src/components/command-menu.tsx
+@@ -36,9 +36,10 @@ import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links";
+ import { useSound } from "@/hooks/use-sound";
+ import { cn } from "@/lib/utils";
+ import { copyText } from "@/utils/copy";
++import { withBasePath } from "@/utils/asset";
+ 
+-import { ChanhDaiMark, getMarkSVG } from "./chanhdai-mark";
+-import { getWordmarkSVG } from "./chanhdai-wordmark";
++import { BrandMark, getMarkSVG } from "./brand-mark";
++import { getWordmarkSVG } from "./brand-wordmark";
+ import { ComponentIcon, Icons } from "./icons";
+ import { Button } from "./ui/button";
+ import { Separator } from "./ui/separator";
+@@ -57,12 +58,7 @@ const MENU_LINKS: CommandLinkItem[] = [
+   {
+     title: "Portfolio",
+     href: "/",
+-    icon: ChanhDaiMark,
+-  },
+-  {
+-    title: "Components",
+-    href: "/components",
+-    icon: Icons.react,
++    icon: BrandMark,
+   },
+   {
+     title: "Blog",
+@@ -282,7 +278,7 @@ export function CommandMenu({ posts }: { posts: Post[] }) {
+                 );
+               }}
+             >
+-              <ChanhDaiMark />
++              <BrandMark />
+               Copy Mark as SVG
+             </CommandItem>
+ 
+@@ -299,14 +295,14 @@ export function CommandMenu({ posts }: { posts: Post[] }) {
+             </CommandItem>
+ 
+             <CommandItem
+-              onSelect={() => handleOpenLink("/blog/chanhdai-brand")}
++              onSelect={() => handleOpenLink("/blog/welcome")}
+             >
+               <TriangleDashedIcon />
+               Brand Guidelines
+             </CommandItem>
+ 
+             <CommandItem asChild>
+-              <a href="https://assets.chanhdai.com/chanhdai-brand.zip" download>
++              <a href={withBasePath("/logo.jpg")} download>
+                 <DownloadIcon />
+                 Download Brand Assets
+               </a>
+@@ -443,7 +439,7 @@ function CommandMenuFooter() {
+       <div className="flex h-10" />
+ 
+       <div className="absolute inset-x-0 bottom-0 flex h-10 items-center justify-between gap-2 border-t bg-zinc-100/30 px-4 text-xs font-medium dark:bg-zinc-800/30">
+-        <ChanhDaiMark className="size-6 text-muted-foreground" aria-hidden />
++        <BrandMark className="size-6 text-muted-foreground" aria-hidden />
+ 
+         <div className="flex shrink-0 items-center gap-2">
+           <span>{ENTER_ACTION_LABELS[selectedCommandKind]}</span>
+diff --git a/src/config/site.ts b/src/config/site.ts
+index 2b0b6ff..8a64100 100644
+--- a/src/config/site.ts
++++ b/src/config/site.ts
+@@ -3,8 +3,9 @@ import type { NavItem } from "@/types/nav";
+ 
+ export const SITE_INFO = {
+   name: USER.displayName,
+-  url: process.env.APP_URL || "https://chanhdai.com",
+-  ogImage: USER.ogImage,
++  // Placeholder until a custom domain is connected.
++  url: process.env.APP_URL || "https://amirzamani1l.github.io/personal-website",
++  ogImage: `${process.env.APP_URL || "https://amirzamani1l.github.io/personal-website"}${USER.ogImage}`,
+   description: USER.bio,
+   keywords: USER.keywords,
+ };
+@@ -15,26 +16,17 @@ export const META_THEME_COLORS = {
+ };
+ 
+ export const MAIN_NAV: NavItem[] = [
+-  {
+-    title: "Portfolio",
+-    href: "/",
+-  },
+-  {
+-    title: "Components",
+-    href: "/components",
+-  },
+-  {
+-    title: "Blog",
+-    href: "/blog",
+-  },
++  { title: "Portfolio", href: "/" },
++  { title: "Blog", href: "/blog" },
+ ];
+ 
+-export const GITHUB_USERNAME = "ncdai";
+-export const SOURCE_CODE_GITHUB_REPO = "ncdai/chanhdai.com";
+-export const SOURCE_CODE_GITHUB_URL = "https://github.com/ncdai/chanhdai.com";
++export const GITHUB_USERNAME = "Amirzamani1l";
++export const SOURCE_CODE_GITHUB_REPO = "Amirzamani1l/personal-website";
++export const SOURCE_CODE_GITHUB_URL =
++  "https://github.com/Amirzamani1l/personal-website";
+ 
+ export const UTM_PARAMS = {
+-  utm_source: "chanhdai.com",
++  utm_source: "amirzamani1l.github.io",
+   utm_medium: "referral",
+   utm_campaign: "portfolio",
+ };
+diff --git a/src/features/blog/components/post-item.tsx b/src/features/blog/components/post-item.tsx
+index 9fedace..118aadb 100644
+--- a/src/features/blog/components/post-item.tsx
++++ b/src/features/blog/components/post-item.tsx
+@@ -6,6 +6,7 @@ import React from "react";
+ 
+ import type { Post } from "@/features/blog/types/post";
+ import { cn } from "@/lib/utils";
++import { withBasePath } from "@/utils/asset";
+ 
+ export function PostItem({
+   post,
+@@ -26,7 +27,7 @@ export function PostItem({
+       {post.metadata.image && (
+         <div className="relative select-none [&_img]:aspect-1200/630 [&_img]:rounded-xl">
+           <Image
+-            src={post.metadata.image}
++            src={withBasePath(post.metadata.image)}
+             alt={post.metadata.title}
+             width={1200}
+             height={630}
+diff --git a/src/features/portfolio/components/experiences/experience-item.tsx b/src/features/portfolio/components/experiences/experience-item.tsx
+index 357f889..3c7de43 100644
+--- a/src/features/portfolio/components/experiences/experience-item.tsx
++++ b/src/features/portfolio/components/experiences/experience-item.tsx
+@@ -1,6 +1,8 @@
+ import Image from "next/image";
+ import React from "react";
+ 
++import { withBasePath } from "@/utils/asset";
++
+ import type { Experience } from "../../types/experiences";
+ import { ExperiencePositionItem } from "./experience-position-item";
+ 
+@@ -11,7 +13,7 @@ export function ExperienceItem({ experience }: { experience: Experience }) {
+         <div className="flex size-6 shrink-0 items-center justify-center select-none">
+           {experience.companyLogo ? (
+             <Image
+-              src={experience.companyLogo}
++              src={withBasePath(experience.companyLogo)}
+               alt={experience.companyName}
+               width={24}
+               height={24}
+diff --git a/src/features/portfolio/components/overview/email-item.tsx b/src/features/portfolio/components/overview/email-item.tsx
+index c381ac8..6648cae 100644
+--- a/src/features/portfolio/components/overview/email-item.tsx
++++ b/src/features/portfolio/components/overview/email-item.tsx
+@@ -1,8 +1,5 @@
+-"use client";
+-
+ import { MailIcon } from "lucide-react";
+ 
+-import { useIsClient } from "@/hooks/use-is-client";
+ import { decodeEmail } from "@/utils/string";
+ 
+ import {
+@@ -17,7 +14,6 @@ type EmailItemProps = {
+ };
+ 
+ export function EmailItem({ email }: EmailItemProps) {
+-  const isClient = useIsClient();
+   const emailDecoded = decodeEmail(email);
+ 
+   return (
+@@ -28,12 +24,10 @@ export function EmailItem({ email }: EmailItemProps) {
+ 
+       <IntroItemContent>
+         <IntroItemLink
+-          href={isClient ? `mailto:${emailDecoded}` : "#"}
+-          aria-label={
+-            isClient ? `Send email to ${emailDecoded}` : "Email address"
+-          }
++          href={`mailto:${emailDecoded}`}
++          aria-label={`Send email to ${emailDecoded}`}
+         >
+-          {isClient ? emailDecoded : "[Email protected]"}
++          {emailDecoded}
+         </IntroItemLink>
+       </IntroItemContent>
+     </IntroItem>
+diff --git a/src/features/portfolio/components/profile-header.tsx b/src/features/portfolio/components/profile-header.tsx
+index 9c5dca0..932ef1d 100644
+--- a/src/features/portfolio/components/profile-header.tsx
++++ b/src/features/portfolio/components/profile-header.tsx
+@@ -1,4 +1,5 @@
+ import { USER } from "@/features/portfolio/data/user";
++import { withBasePath } from "@/utils/asset";
+ import { FlipSentences } from "@/registry/flip-sentences";
+ 
+ import { PronounceMyName } from "./pronounce-my-name";
+@@ -12,42 +13,29 @@ export function ProfileHeader() {
+           <img
+             className="size-32 rounded-full ring-1 ring-border ring-offset-2 ring-offset-background select-none sm:size-40"
+             alt={`${USER.displayName}'s avatar`}
+-            src={USER.avatar}
++            src={withBasePath(USER.avatar)}
+             fetchPriority="high"
+           />
+         </div>
+ 
+         <a
+-          href="https://vietnam.gov.vn/about-viet-nam"
++          href="https://en.wikipedia.org/wiki/Iran"
+           target="_blank"
+           rel="noreferrer"
+           className="absolute top-0 -left-px"
+         >
+-          {/* Flag of Viet Nam */}
+-          <svg
+-            className="h-8 sm:h-9"
+-            viewBox="0 0 30 20"
+-            xmlns="http://www.w3.org/2000/svg"
+-          >
+-            <title>Flag of Viet Nam</title>
+-            <rect width="30" height="20" fill="#F00" />
+-            <polygon
+-              points="15,4 11.47,14.85 20.71,8.15 9.29,8.15 18.53,14.85"
+-              fill="#FFEB00"
+-            />
++          {/* Flag of Iran */}
++          <svg className="h-8 sm:h-9" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
++            <title>Flag of Iran</title>
++            <rect width="30" height="20" fill="#fff" />
++            <rect width="30" height="6.67" fill="#239F40" />
++            <rect y="13.33" width="30" height="6.67" fill="#DA0000" />
+           </svg>
+         </a>
+       </div>
+ 
+       <div className="flex flex-1 flex-col">
+-        <div className="flex grow items-end pb-1 pl-4">
+-          <div className="line-clamp-1 font-mono text-xs text-zinc-300 select-none max-sm:hidden dark:text-zinc-800">
+-            {"text-3xl "}
+-            <span className="inline dark:hidden">text-zinc-950</span>
+-            <span className="hidden dark:inline">text-zinc-50</span>
+-            {" font-medium"}
+-          </div>
+-        </div>
++        <div className="flex grow items-end pb-1 pl-4" />
+ 
+         <div className="border-t border-edge">
+           <h1 className="flex items-center pl-4 text-3xl font-semibold">
+diff --git a/src/features/portfolio/components/social-links/social-link-item.tsx b/src/features/portfolio/components/social-links/social-link-item.tsx
+index b23095b..a5a76dc 100644
+--- a/src/features/portfolio/components/social-links/social-link-item.tsx
++++ b/src/features/portfolio/components/social-links/social-link-item.tsx
+@@ -3,6 +3,7 @@ import Image from "next/image";
+ 
+ import type { SocialLink } from "@/features/portfolio/types/social-links";
+ import { cn } from "@/lib/utils";
++import { withBasePath } from "@/utils/asset";
+ 
+ export function SocialLinkItem({ icon, title, description, href }: SocialLink) {
+   return (
+@@ -19,7 +20,7 @@ export function SocialLinkItem({ icon, title, description, href }: SocialLink) {
+       <div className="relative size-12 shrink-0">
+         <Image
+           className="rounded-xl corner-squircle supports-corner-shape:rounded-[50%]"
+-          src={icon}
++          src={withBasePath(icon)}
+           alt={title}
+           width={48}
+           height={48}
+diff --git a/src/utils/asset.ts b/src/utils/asset.ts
+new file mode 100644
+index 0000000..725c2f3
+--- /dev/null
++++ b/src/utils/asset.ts
+@@ -0,0 +1,12 @@
++/**
++ * Prefix a public/ asset path with the configured basePath so assets
++ * resolve both in dev (no basePath) and in the GitHub Pages static
++ * export (BASE_PATH=/personal-website). Raw <img>/<a> tags do not get
++ * basePath applied automatically the way next/link does.
++ */
++export function withBasePath(path: string): string {
++  if (!path.startsWith("/")) return path;
++  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
++  if (!basePath || path.startsWith(`${basePath}/`)) return path;
++  return `${basePath}${path}`;
++}
