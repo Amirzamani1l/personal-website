@@ -17,21 +17,6 @@ export function ProfileHeader() {
             fetchPriority="high"
           />
         </div>
-
-        <a
-          href="https://en.wikipedia.org/wiki/Iran"
-          target="_blank"
-          rel="noreferrer"
-          className="absolute top-0 -left-px"
-        >
-          {/* Flag of Iran */}
-          <svg className="h-8 sm:h-9" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
-            <title>Flag of Iran</title>
-            <rect width="30" height="20" fill="#fff" />
-            <rect width="30" height="6.67" fill="#239F40" />
-            <rect y="13.33" width="30" height="6.67" fill="#DA0000" />
-          </svg>
-        </a>
       </div>
 
       <div className="flex flex-1 flex-col">

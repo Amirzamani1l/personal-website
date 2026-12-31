@@ -1,6 +1,6 @@
 import { BrandContextMenu } from "@/components/brand-context-menu";
-import { BrandMark } from "@/components/brand-mark";
 import { cn } from "@/lib/utils";
+import { withBasePath } from "@/utils/asset";
 
 export function ProfileCover() {
   return (
@@ -13,10 +13,18 @@ export function ProfileCover() {
           "bg-black/0.75 bg-[radial-gradient(var(--pattern-foreground)_1px,transparent_0)] bg-size-[10px_10px] bg-center [--pattern-foreground:var(--color-zinc-950)]/5 dark:bg-white/0.75 dark:[--pattern-foreground:var(--color-white)]/5"
         )}
       >
-        <BrandMark
-          id="js-cover-mark"
-          className="h-14 w-28 sm:h-16 sm:w-32"
-        />
+        <span id="js-cover-mark" className="flex items-center justify-center">
+          <img
+            className="h-14 w-auto object-contain sm:h-16 dark:hidden"
+            alt="MARGIN Labs logo"
+            src={withBasePath("/margin-logo-black.png")}
+          />
+          <img
+            className="hidden h-14 w-auto object-contain sm:h-16 dark:block"
+            alt="MARGIN Labs logo"
+            src={withBasePath("/margin-logo-white.png")}
+          />
+        </span>
       </div>
     </BrandContextMenu>
   );
