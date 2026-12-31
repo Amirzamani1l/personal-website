@@ -1,0 +1,506 @@
+diff --git a/src/features/portfolio/components/overview/index.tsx b/src/features/portfolio/components/overview/index.tsx
+index 36837d6..ab23d86 100644
+--- a/src/features/portfolio/components/overview/index.tsx
++++ b/src/features/portfolio/components/overview/index.tsx
+@@ -1,38 +1,31 @@
+-import { GlobeIcon, MapPinIcon, MarsIcon, VenusIcon } from "lucide-react";
++import { MapPinIcon } from "lucide-react";
+ 
+ import { USER } from "@/features/portfolio/data/user";
+-import { urlToName } from "@/utils/url";
+ 
+ import { Panel, PanelContent } from "../panel";
+ import { CurrentLocalTimeItem } from "./current-local-time-item";
+ import { EmailItem } from "./email-item";
+-import {
+-  IntroItem,
+-  IntroItemContent,
+-  IntroItemIcon,
+-  IntroItemLink,
+-} from "./intro-item";
++import { IntroItem, IntroItemContent, IntroItemIcon } from "./intro-item";
+ import { JobItem } from "./job-item";
+-import { PhoneItem } from "./phone-item";
+ 
+ export function Overview() {
+   return (
+     <Panel>
+       <h2 className="sr-only">Overview</h2>
+ 
+-      <PanelContent className="space-y-2.5">
+-        {USER.jobs.map((job, index) => {
+-          return (
+-            <JobItem
+-              key={index}
+-              title={job.title}
+-              company={job.company}
+-              website={job.website}
+-            />
+-          );
+-        })}
+-
++      <PanelContent>
+         <div className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
++          {USER.jobs.map((job, index) => {
++            return (
++              <JobItem
++                key={index}
++                title={job.title}
++                company={job.company}
++                website={job.website}
++              />
++            );
++          })}
++
+           <IntroItem>
+             <IntroItemIcon>
+               <MapPinIcon />
+@@ -42,38 +35,11 @@ export function Overview() {
+             </IntroItemContent>
+           </IntroItem>
+ 
+-          <CurrentLocalTimeItem timeZone={USER.timeZone} />
+-
+-          {USER.phoneNumber ? <PhoneItem phoneNumber={USER.phoneNumber} /> : null}
+-
+           <EmailItem email={USER.email} />
+ 
+-          <IntroItem>
+-            <IntroItemIcon>
+-              <GlobeIcon />
+-            </IntroItemIcon>
+-            <IntroItemContent>
+-              <IntroItemLink
+-                href={USER.website}
+-                aria-label={`Personal website: ${urlToName(USER.website)}`}
+-              >
+-                {urlToName(USER.website)}
+-              </IntroItemLink>
+-            </IntroItemContent>
+-          </IntroItem>
+-
+-          <IntroItem>
+-            <IntroItemIcon>
+-              {USER.gender === "male" ? <MarsIcon /> : <VenusIcon />}
+-            </IntroItemIcon>
+-            <IntroItemContent aria-label={`Pronouns: ${USER.pronouns}`}>
+-              {USER.pronouns}
+-            </IntroItemContent>
+-          </IntroItem>
++          <CurrentLocalTimeItem timeZone={USER.timeZone} />
+         </div>
+       </PanelContent>
+-
+-      <div className="pointer-events-none absolute -inset-x-px inset-y-0 rounded-2xl border" />
+     </Panel>
+   );
+ }
+diff --git a/src/features/portfolio/components/profile-cover.tsx b/src/features/portfolio/components/profile-cover.tsx
+index b7760c5..502dd50 100644
+--- a/src/features/portfolio/components/profile-cover.tsx
++++ b/src/features/portfolio/components/profile-cover.tsx
+@@ -1,6 +1,127 @@
+ import { BrandContextMenu } from "@/components/brand-context-menu";
+ import { cn } from "@/lib/utils";
+-import { withBasePath } from "@/utils/asset";
++
++/**
++ * Isometric extruded "MARGIN" artwork, drawn as inline SVG so it follows
++ * the current text color in both light and dark mode. The word is layered
++ * along an up-right extrusion vector: hatched copies form the side faces,
++ * and the front face is filled with the page background.
++ */
++function IsometricMarginArtwork() {
++  const layers = Array.from({ length: 18 }, (_, i) => 18 - i);
++
++  return (
++    <svg
++      viewBox="0 0 768 256"
++      className="h-full w-full"
++      role="img"
++      aria-label="MARGIN"
++      preserveAspectRatio="xMidYMid meet"
++    >
++      <defs>
++        <pattern
++          id="cover-hatch"
++          width="7"
++          height="7"
++          patternUnits="userSpaceOnUse"
++          patternTransform="rotate(45)"
++        >
++          <rect width="7" height="7" fill="var(--background)" />
++          <line
++            x1="0"
++            y1="0"
++            x2="0"
++            y2="7"
++            stroke="currentColor"
++            strokeWidth="1"
++            opacity="0.45"
++          />
++        </pattern>
++      </defs>
++
++      {/* Dimension annotation across the top */}
++      <g stroke="currentColor" strokeWidth="0.75" opacity="0.5">
++        <line x1="24" y1="26" x2="744" y2="26" />
++        <line x1="24" y1="20" x2="24" y2="32" />
++        <line x1="744" y1="20" x2="744" y2="32" />
++        <line x1="24" y1="26" x2="40" y2="26" strokeWidth="1.5" />
++        <line x1="728" y1="26" x2="744" y2="26" strokeWidth="1.5" />
++      </g>
++      <rect x="362" y="12" width="44" height="16" fill="var(--background)" />
++      <text
++        x="384"
++        y="24"
++        textAnchor="middle"
++        fill="currentColor"
++        opacity="0.65"
++        fontSize="11"
++        className="font-mono"
++      >
++        768
++      </text>
++
++      {/* Angle annotation, top right */}
++      <g stroke="currentColor" strokeWidth="0.75" opacity="0.5" fill="none">
++        <line x1="676" y1="86" x2="724" y2="58" />
++        <line x1="676" y1="86" x2="724" y2="86" strokeDasharray="3 3" />
++        <path d="M 706 86 A 30 30 0 0 0 702 71" />
++      </g>
++      <text
++        x="712"
++        y="64"
++        fill="currentColor"
++        opacity="0.65"
++        fontSize="11"
++        className="font-mono"
++      >
++        30°
++      </text>
++
++      {/* Extruded side faces (hatched) */}
++      {layers.map((i) => (
++        <text
++          key={i}
++          x={384 + i * 1.9}
++          y={205 - i * 1.35}
++          textAnchor="middle"
++          fontSize="148"
++          fontWeight="800"
++          letterSpacing="2"
++          fill="url(#cover-hatch)"
++          stroke="currentColor"
++          strokeWidth="1"
++          opacity="0.85"
++          className="font-sans select-none"
++        >
++          MARGIN
++        </text>
++      ))}
++
++      {/* Front face */}
++      <text
++        x="384"
++        y="205"
++        textAnchor="middle"
++        fontSize="148"
++        fontWeight="800"
++        letterSpacing="2"
++        fill="var(--background)"
++        stroke="currentColor"
++        strokeWidth="1.25"
++        className="font-sans select-none"
++      >
++        MARGIN
++      </text>
++
++      {/* Baseline annotation */}
++      <g stroke="currentColor" strokeWidth="0.75" opacity="0.4">
++        <line x1="88" y1="222" x2="680" y2="222" strokeDasharray="4 4" />
++        <line x1="88" y1="210" x2="88" y2="230" />
++        <line x1="680" y1="210" x2="680" y2="230" />
++      </g>
++    </svg>
++  );
++}
+ 
+ export function ProfileCover() {
+   return (
+@@ -8,22 +129,16 @@ export function ProfileCover() {
+       <div
+         className={cn(
+           "aspect-2/1 border-x border-edge select-none sm:aspect-3/1",
+-          "flex items-center justify-center text-black dark:text-white",
++          "flex items-center justify-center text-zinc-800 dark:text-zinc-100",
+           "screen-line-before screen-line-after before:-top-px after:-bottom-px",
+           "bg-black/0.75 bg-[radial-gradient(var(--pattern-foreground)_1px,transparent_0)] bg-size-[10px_10px] bg-center [--pattern-foreground:var(--color-zinc-950)]/5 dark:bg-white/0.75 dark:[--pattern-foreground:var(--color-white)]/5"
+         )}
+       >
+-        <span id="js-cover-mark" className="flex items-center justify-center">
+-          <img
+-            className="h-14 w-auto object-contain sm:h-16 dark:hidden"
+-            alt="MARGIN Labs logo"
+-            src={withBasePath("/margin-logo-black.png")}
+-          />
+-          <img
+-            className="hidden h-14 w-auto object-contain sm:h-16 dark:block"
+-            alt="MARGIN Labs logo"
+-            src={withBasePath("/margin-logo-white.png")}
+-          />
++        <span
++          id="js-cover-mark"
++          className="flex h-full w-full items-center justify-center px-2"
++        >
++          <IsometricMarginArtwork />
+         </span>
+       </div>
+     </BrandContextMenu>
+diff --git a/src/features/portfolio/components/profile-header.tsx b/src/features/portfolio/components/profile-header.tsx
+index c2ecfcf..bfc6869 100644
+--- a/src/features/portfolio/components/profile-header.tsx
++++ b/src/features/portfolio/components/profile-header.tsx
+@@ -30,15 +30,12 @@ export function ProfileHeader() {
+               className="size-[0.6em] translate-y-px text-info select-none"
+               aria-label="Verified"
+             />
+-            {USER.namePronunciationUrl && (
+-              <>
+-                &nbsp;
+-                <PronounceMyName
+-                  className="translate-y-px"
+-                  namePronunciationUrl={USER.namePronunciationUrl}
+-                />
+-              </>
+-            )}
++            &nbsp;
++            <PronounceMyName
++              className="translate-y-px"
++              name={USER.displayName}
++              namePronunciationUrl={USER.namePronunciationUrl}
++            />
+           </h1>
+ 
+           <div className="h-12 border-t border-edge py-1 pl-4 sm:h-auto">
+diff --git a/src/features/portfolio/components/pronounce-my-name.tsx b/src/features/portfolio/components/pronounce-my-name.tsx
+index 3f13a00..c28d1a3 100644
+--- a/src/features/portfolio/components/pronounce-my-name.tsx
++++ b/src/features/portfolio/components/pronounce-my-name.tsx
+@@ -7,21 +7,39 @@ import { cn } from "@/lib/utils";
+ 
+ export function PronounceMyName({
+   className,
++  name,
+   namePronunciationUrl,
+ }: {
+   className?: string;
+-  namePronunciationUrl: string;
++  name: string;
++  namePronunciationUrl?: string;
+ }) {
+-  const play = useSound(namePronunciationUrl);
++  const play = useSound(namePronunciationUrl ?? "");
++
++  const handleClick = () => {
++    if (namePronunciationUrl) {
++      play();
++      return;
++    }
++    if (typeof window !== "undefined" && "speechSynthesis" in window) {
++      window.speechSynthesis.cancel();
++      const utterance = new SpeechSynthesisUtterance(name);
++      utterance.lang = "en-US";
++      utterance.rate = 0.9;
++      window.speechSynthesis.speak(utterance);
++    }
++  };
+ 
+   return (
+     <button
++      type="button"
++      title={`Pronounce: ${name}`}
+       className={cn(
+         "relative text-muted-foreground transition-[color,scale] select-none hover:text-foreground active:scale-[0.9]",
+         "after:absolute after:-inset-1",
+         className
+       )}
+-      onClick={() => play()}
++      onClick={handleClick}
+     >
+       <Volume2Icon className="size-[0.6em]" />
+       <span className="sr-only">Pronounce my name</span>
+diff --git a/src/features/portfolio/components/social-links/index.tsx b/src/features/portfolio/components/social-links/index.tsx
+index e6f9415..6b15c78 100644
+--- a/src/features/portfolio/components/social-links/index.tsx
++++ b/src/features/portfolio/components/social-links/index.tsx
+@@ -1,7 +1,5 @@
+-import React from "react";
+-
+ import { SOCIAL_LINKS } from "../../data/social-links";
+-import { Panel } from "../panel";
++import { Panel, PanelContent } from "../panel";
+ import { SocialLinkItem } from "./social-link-item";
+ 
+ export function SocialLinks() {
+@@ -9,18 +7,13 @@ export function SocialLinks() {
+     <Panel>
+       <h2 className="sr-only">Social Links</h2>
+ 
+-      <div className="relative">
+-        <div className="pointer-events-none absolute inset-0 -z-1 grid grid-cols-1 gap-4 max-sm:hidden sm:grid-cols-2">
+-          <div className="border-r border-edge"></div>
+-          <div className="border-l border-edge"></div>
+-        </div>
+-
+-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
++      <PanelContent>
++        <div className="flex flex-wrap items-center gap-2">
+           {SOCIAL_LINKS.map((link, index) => {
+             return <SocialLinkItem key={index} {...link} />;
+           })}
+         </div>
+-      </div>
++      </PanelContent>
+     </Panel>
+   );
+ }
+diff --git a/src/features/portfolio/components/social-links/social-link-item.tsx b/src/features/portfolio/components/social-links/social-link-item.tsx
+index a5a76dc..ccf8f4e 100644
+--- a/src/features/portfolio/components/social-links/social-link-item.tsx
++++ b/src/features/portfolio/components/social-links/social-link-item.tsx
+@@ -1,46 +1,41 @@
+-import { ArrowUpRightIcon } from "lucide-react";
+-import Image from "next/image";
+-
+ import type { SocialLink } from "@/features/portfolio/types/social-links";
+ import { cn } from "@/lib/utils";
+-import { withBasePath } from "@/utils/asset";
+ 
+-export function SocialLinkItem({ icon, title, description, href }: SocialLink) {
++const ICON_PATHS: Record<string, string> = {
++  GitHub: "M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.36.78 1.06 0 2.12-.01 1.53 0 2.76 0 1.96 0 .3.21.66.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z",
++  LinkedIn: "M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z",
++  Telegram: "M11.94 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.97 6.91-1.6 7.54c-.12.53-.44.66-.9.41l-2.48-1.83-1.2 1.15c-.13.13-.24.24-.5.24l.18-2.57 4.68-4.23c.2-.18-.04-.28-.32-.1L9.98 13.16 7.5 12.38c-.54-.17-.55-.54.11-.8l9.7-3.74c.45-.17.84.1.6.97z",
++  Email: "M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5zm2.3.3L12 11l7.7-5.7H4.3zM20 7.4l-8 5.9-8-5.9V19h16V7.4z",
++};
++
++export function SocialLinkItem({ title, description, href }: SocialLink) {
++  const path = ICON_PATHS[title];
++
+   return (
+     <a
+       className={cn(
+-        "group/link flex cursor-pointer items-center gap-4 p-4 pr-2 transition-colors select-none hover:bg-accent2",
+-        "max-sm:screen-line-before max-sm:screen-line-after",
+-        "sm:nth-[2n+1]:screen-line-before sm:nth-[2n+1]:screen-line-after"
++        "flex size-9 items-center justify-center rounded-lg border border-edge bg-muted/50 text-foreground",
++        "transition-colors select-none hover:bg-accent hover:text-accent-foreground",
++        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+       )}
+       href={href}
+-      target="_blank"
+-      rel="noopener"
++      target={href.startsWith("mailto:") ? undefined : "_blank"}
++      rel="noopener noreferrer"
++      title={description ? `${title} · ${description}` : title}
++      aria-label={description ? `${title}: ${description}` : title}
+     >
+-      <div className="relative size-12 shrink-0">
+-        <Image
+-          className="rounded-xl corner-squircle supports-corner-shape:rounded-[50%]"
+-          src={withBasePath(icon)}
+-          alt={title}
+-          width={48}
+-          height={48}
+-          quality={100}
+-          unoptimized
+-        />
+-        <div className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-black/10 corner-squircle ring-inset dark:ring-white/10 supports-corner-shape:rounded-[50%]" />
+-      </div>
+-
+-      <div className="flex-1">
+-        <h3 className="flex items-center font-medium underline-offset-4 group-hover/link:underline">
+-          {title}
+-        </h3>
+-
+-        {description && (
+-          <p className="text-sm text-muted-foreground">{description}</p>
+-        )}
+-      </div>
+-
+-      <ArrowUpRightIcon className="size-4 text-muted-foreground" />
++      {path ? (
++        <svg
++          viewBox="0 0 24 24"
++          className="size-4.5 fill-current"
++          aria-hidden="true"
++        >
++          <path d={path} />
++        </svg>
++      ) : (
++        <span className="text-xs font-medium">{title.slice(0, 1)}</span>
++      )}
++      <span className="sr-only">{title}</span>
+     </a>
+   );
+ }
+diff --git a/src/features/portfolio/data/social-links.ts b/src/features/portfolio/data/social-links.ts
+index f5119b7..e7ed924 100644
+--- a/src/features/portfolio/data/social-links.ts
++++ b/src/features/portfolio/data/social-links.ts
+@@ -1,8 +1,8 @@
+ import type { SocialLink } from "../types/social-links";
+ 
+ export const SOCIAL_LINKS: SocialLink[] = [
++  { icon: "/link-icons/telegram.svg", title: "Telegram", description: "M A R G I N · @ConstructorAI", href: "https://t.me/ConstructorAI" },
+   { icon: "/link-icons/github.svg", title: "GitHub", description: "Amirzamani1l", href: "https://github.com/Amirzamani1l" },
+   { icon: "/link-icons/linkedin.svg", title: "LinkedIn", description: "in/amirzamani1l", href: "https://www.linkedin.com/in/amirzamani1l" },
+-  { icon: "/link-icons/telegram.svg", title: "Telegram", description: "M A R G I N · @ConstructorAI", href: "https://t.me/ConstructorAI" },
+   { icon: "/link-icons/mail.svg", title: "Email", description: "amirzamani1l.dev@gmail.com", href: "mailto:amirzamani1l.dev@gmail.com" },
+ ];
+diff --git a/src/features/portfolio/data/user.ts b/src/features/portfolio/data/user.ts
+index 6e4a51f..bbd029d 100644
+--- a/src/features/portfolio/data/user.ts
++++ b/src/features/portfolio/data/user.ts
+@@ -8,11 +8,7 @@ export const USER: User = {
+   gender: "male",
+   pronouns: "he/him",
+   bio: "Software Engineer | Python & C++ | Computer Vision · Embedded Systems & IoT — building intelligent systems and open-source tools.",
+-  flipSentences: [
+-    "Building intelligent systems and open-source tools.",
+-    "Computer Vision · Embedded Systems & IoT",
+-    "Founder of MARGIN Labs",
+-  ],
++  flipSentences: ["Software Engineer"],
+   address: "Chalus, Mazandaran, Iran",
+   phoneNumber: "",
+   email: "YW1pcnphbWFuaTFsLmRldkBnbWFpbC5jb20=",
+@@ -21,11 +17,13 @@ export const USER: User = {
+   jobs: [
+     {
+       title: "Intelligent Systems & Automation Developer",
+-      company: "Self-employed · MARGIN Labs",
++      company: "MARGIN Labs",
+       website: "https://github.com/margin-labs-ai",
+     },
+   ],
+   about: `
++Building intelligent systems and open-source tools.
++
+ - **Software Engineer** with **5+ years of hands-on experience** in **Python** and **C++**, focused on embedded systems, computer vision, and backend development.
+ - Designed and built **REOS**, a comprehensive smart-home management system — layered architecture, an AIMD-based algorithm for traffic/congestion control, WAL/SQLite for reliable data storage, JWT-based authentication, and a Flask REST API with rate limiting and bot detection. The system controls dozens of smart devices.
+ - Represented **Iran** at the **FIRST Global Challenge 2024**, placing **2nd internationally**, and won **3rd place** in a university invention competition.
+diff --git a/src/hooks/use-sound.ts b/src/hooks/use-sound.ts
+index 7e858bd..edeea24 100644
+--- a/src/hooks/use-sound.ts
++++ b/src/hooks/use-sound.ts
+@@ -26,6 +26,8 @@ export function useSound(url: string) {
+   const bufferRef = useRef<AudioBuffer | null>(null);
+ 
+   useEffect(() => {
++    if (!url) return;
++
+     const AudioContextClass =
+       window.AudioContext ||
+       (window as unknown as { webkitAudioContext: typeof AudioContext })
