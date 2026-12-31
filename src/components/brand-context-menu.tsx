@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 
+import { withBasePath } from "@/utils/asset";
 import { copyText } from "@/utils/copy";
 
 import { BrandMark, getMarkSVG } from "./brand-mark";
@@ -56,7 +57,7 @@ export function BrandContextMenu({ children }: { children: React.ReactNode }) {
         </ContextMenuItem>
 
         <ContextMenuItem asChild>
-          <a href="/logo.jpg" download>
+          <a href={withBasePath("/logo.jpg")} download>
             <DownloadIcon />
             Download Brand Assets
           </a>

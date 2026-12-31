@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { SITE_INFO } from "@/config/site";
+import { withBasePath } from "@/utils/asset";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,55 +10,55 @@ export default function manifest(): MetadataRoute.Manifest {
     description: SITE_INFO.description,
     icons: [
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/jpeg",
         sizes: "any",
         purpose: "any",
       },
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/png",
         sizes: "192x192",
         purpose: "any",
       },
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/png",
         sizes: "512x512",
         purpose: "any",
       },
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/png",
         sizes: "512x512",
         purpose: "maskable",
       },
     ],
-    id: "/?utm_source=pwa",
-    start_url: "/?utm_source=pwa",
+    id: `${withBasePath("/")}?utm_source=pwa`,
+    start_url: `${withBasePath("/")}?utm_source=pwa`,
     display: "standalone",
-    scope: "/",
+    scope: withBasePath("/"),
     screenshots: [
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/jpeg",
         sizes: "440x956",
         form_factor: "narrow",
       },
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/jpeg",
         sizes: "440x956",
         form_factor: "narrow",
       },
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/jpeg",
         sizes: "1920x1080",
         form_factor: "wide",
       },
       {
-        src: "/logo.jpg",
+        src: withBasePath("/logo.jpg"),
         type: "image/jpeg",
         sizes: "1920x1080",
         form_factor: "wide",

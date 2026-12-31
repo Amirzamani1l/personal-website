@@ -1,6 +1,8 @@
 import Image from "next/image";
 import React from "react";
 
+import { withBasePath } from "@/utils/asset";
+
 import type { Experience } from "../../types/experiences";
 import { ExperiencePositionItem } from "./experience-position-item";
 
@@ -11,7 +13,7 @@ export function ExperienceItem({ experience }: { experience: Experience }) {
         <div className="flex size-6 shrink-0 items-center justify-center select-none">
           {experience.companyLogo ? (
             <Image
-              src={experience.companyLogo}
+              src={withBasePath(experience.companyLogo)}
               alt={experience.companyName}
               width={24}
               height={24}

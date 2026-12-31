@@ -6,6 +6,7 @@ import React from "react";
 
 import type { Post } from "@/features/blog/types/post";
 import { cn } from "@/lib/utils";
+import { withBasePath } from "@/utils/asset";
 
 export function PostItem({
   post,
@@ -26,7 +27,7 @@ export function PostItem({
       {post.metadata.image && (
         <div className="relative select-none [&_img]:aspect-1200/630 [&_img]:rounded-xl">
           <Image
-            src={post.metadata.image}
+            src={withBasePath(post.metadata.image)}
             alt={post.metadata.title}
             width={1200}
             height={630}

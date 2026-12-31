@@ -5,7 +5,7 @@ export const SITE_INFO = {
   name: USER.displayName,
   // Placeholder until a custom domain is connected.
   url: process.env.APP_URL || "https://amirzamani1l.github.io/personal-website",
-  ogImage: USER.ogImage,
+  ogImage: `${process.env.APP_URL || "https://amirzamani1l.github.io/personal-website"}${USER.ogImage}`,
   description: USER.bio,
   keywords: USER.keywords,
 };

@@ -4,6 +4,9 @@ import path from "path";
 const nextConfig: NextConfig = {
   output: process.env.STATIC_EXPORT === "1" ? "export" : undefined,
   basePath: process.env.BASE_PATH || undefined,
+  env: {
+    NEXT_PUBLIC_BASE_PATH: process.env.BASE_PATH || "",
+  },
   reactStrictMode: true,
   transpilePackages: ["next-mdx-remote"],
   

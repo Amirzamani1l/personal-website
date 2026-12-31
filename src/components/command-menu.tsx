@@ -36,6 +36,7 @@ import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links";
 import { useSound } from "@/hooks/use-sound";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/utils/copy";
+import { withBasePath } from "@/utils/asset";
 
 import { BrandMark, getMarkSVG } from "./brand-mark";
 import { getWordmarkSVG } from "./brand-wordmark";
@@ -301,7 +302,7 @@ export function CommandMenu({ posts }: { posts: Post[] }) {
             </CommandItem>
 
             <CommandItem asChild>
-              <a href="/logo.jpg" download>
+              <a href={withBasePath("/logo.jpg")} download>
                 <DownloadIcon />
                 Download Brand Assets
               </a>

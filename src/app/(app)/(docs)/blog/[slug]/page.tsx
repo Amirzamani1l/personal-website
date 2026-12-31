@@ -45,7 +45,9 @@ export async function generateMetadata({
   const { title, description, image, createdAt, updatedAt } = post.metadata;
 
   const postUrl = getPostUrl(post);
-  const ogImage = image || "/logo.jpg";
+  const ogImage = image
+    ? new URL(image.replace(/^\//, ""), SITE_INFO.url + "/").toString()
+    : SITE_INFO.ogImage;
 
   return {
     title,
@@ -78,9 +80,12 @@ function getPageJsonLd(post: Post): WithContext<PageSchema> {
     "@type": "BlogPosting",
     headline: post.metadata.title,
     description: post.metadata.description,
-    image:
-      post.metadata.image ||
-      "/logo.jpg",
+    image: post.metadata.image
+      ? new URL(
+          post.metadata.image.replace(/^\//, ""),
+          SITE_INFO.url + "/"
+        ).toString()
+      : SITE_INFO.ogImage,
     url: `${SITE_INFO.url}${getPostUrl(post)}`,
     datePublished: dayjs(post.metadata.createdAt).toISOString(),
     dateModified: dayjs(post.metadata.updatedAt).toISOString(),
@@ -88,7 +93,7 @@ function getPageJsonLd(post: Post): WithContext<PageSchema> {
       "@type": "Person",
       name: USER.displayName,
       identifier: USER.username,
-      image: USER.avatar,
+      image: new URL(USER.avatar.replace(/^\//, ""), SITE_INFO.url + "/").toString(),
     },
   };
 }

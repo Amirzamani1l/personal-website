@@ -10,6 +10,7 @@ import { Providers } from "@/components/providers";
 import { META_THEME_COLORS, SITE_INFO } from "@/config/site";
 import { USER } from "@/features/portfolio/data/user";
 import { fontMono, fontSans } from "@/lib/fonts";
+import { withBasePath } from "@/utils/asset";
 
 function getWebSiteJsonLd(): WithContext<WebSite> {
   return {
@@ -79,16 +80,16 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/logo.jpg",
+        url: withBasePath("/logo.jpg"),
         sizes: "any",
       },
       {
-        url: "/logo.jpg",
+        url: withBasePath("/logo.jpg"),
         type: "image/svg+xml",
       },
     ],
     apple: {
-      url: "/logo.jpg",
+      url: withBasePath("/logo.jpg"),
       type: "image/png",
       sizes: "180x180",
     },

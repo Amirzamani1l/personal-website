@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import type { SocialLink } from "@/features/portfolio/types/social-links";
 import { cn } from "@/lib/utils";
+import { withBasePath } from "@/utils/asset";
 
 export function SocialLinkItem({ icon, title, description, href }: SocialLink) {
   return (
@@ -19,7 +20,7 @@ export function SocialLinkItem({ icon, title, description, href }: SocialLink) {
       <div className="relative size-12 shrink-0">
         <Image
           className="rounded-xl corner-squircle supports-corner-shape:rounded-[50%]"
-          src={icon}
+          src={withBasePath(icon)}
           alt={title}
           width={48}
           height={48}
