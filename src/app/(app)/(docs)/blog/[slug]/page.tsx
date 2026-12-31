@@ -22,6 +22,7 @@ import {
 import type { Post } from "@/features/blog/types/post";
 import { USER } from "@/features/portfolio/data/user";
 import { cn } from "@/lib/utils";
+import { withBasePath } from "@/utils/asset";
 
 export async function generateStaticParams() {
   const posts = getAllPosts();
@@ -184,6 +185,17 @@ export default async function Page({
         </h1>
 
         <p className="text-muted-foreground">{post.metadata.description}</p>
+
+        {post.metadata.image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={withBasePath(post.metadata.image)}
+            alt={post.metadata.title}
+            width={1200}
+            height={630}
+            className="aspect-[1200/630] w-full rounded-xl border border-edge object-cover"
+          />
+        )}
 
         <InlineTOC items={toc} />
 
