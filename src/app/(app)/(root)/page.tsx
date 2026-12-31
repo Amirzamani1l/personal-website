@@ -5,7 +5,6 @@ import { About } from "@/features/portfolio/components/about";
 import { Awards } from "@/features/portfolio/components/awards";
 import { Blog } from "@/features/portfolio/components/blog";
 import { Brand } from "@/features/portfolio/components/brand";
-import { Certifications } from "@/features/portfolio/components/certifications";
 import { Experiences } from "@/features/portfolio/components/experiences";
 import { GitHubContributions } from "@/features/portfolio/components/github-contributions";
 import { Overview } from "@/features/portfolio/components/overview";
@@ -14,7 +13,6 @@ import { ProfileHeader } from "@/features/portfolio/components/profile-header";
 import { Projects } from "@/features/portfolio/components/projects";
 import { SocialLinks } from "@/features/portfolio/components/social-links";
 import { TeckStack } from "@/features/portfolio/components/teck-stack";
-import { TestimonialsMarquee } from "@/features/portfolio/components/testimonials-marquee";
 import { USER } from "@/features/portfolio/data/user";
 import { cn } from "@/lib/utils";
 
@@ -45,9 +43,6 @@ export default function Page() {
         <GitHubContributions />
         <Separator />
 
-        <TestimonialsMarquee />
-        <Separator />
-
         <TeckStack />
         <Separator />
 
@@ -61,9 +56,6 @@ export default function Page() {
         <Separator />
 
         <Awards />
-        <Separator />
-
-        <Certifications />
         <Separator />
 
         <Brand />

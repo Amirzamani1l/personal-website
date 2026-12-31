@@ -16,11 +16,11 @@ export function SiteFooter() {
           Built by{" "}
           <a
             className="link"
-            href="https://x.com/iamncdai"
+            href="https://github.com/Amirzamani1l"
             target="_blank"
             rel="noopener"
           >
-            ncdai
+            Amir Zamani
           </a>
           . The source code is available on{" "}
           <a

@@ -12,3 +12,5 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: `${SITE_INFO.url}/sitemap.xml`,
   };
 }
+
+export const dynamic = "force-static";

@@ -1,61 +1,29 @@
-A minimal portfolio, component registry, and blog to showcase my work as a Design Engineer.
+# Amir Zamani — Personal Website
 
-Check out the live site: [zephinax.com](https://zephinax.com)
+Personal portfolio and blog of **Amir Zamani**, Software Engineer (Python & C++, Computer Vision, Embedded Systems & IoT) and founder of [MARGIN Labs](https://github.com/margin-labs-ai).
 
-### Stack
+Live (placeholder until a custom domain is connected): https://amirzamani1l.github.io/personal-website/
 
-- Next.js 15
+## Stack
+
+- Next.js 16
 - Tailwind CSS v4
 - shadcn/ui
 
-### Featured
-
-- Clean & modern design
-- Light/Dark themes
-- vCard integration
-- SEO optimized ([JSON-LD schema](https://json-ld.org), sitemap, robots)
-- AI-ready with [/llms.txt](https://llmstxt.org)
-- Spam-protected email
-- Installable as PWA
-
-### Blog
-
-- Supports MDX & Markdown
-- Raw `.mdx` endpoints for AI readability
-- Syntax highlighting for clear code presentation
-- Dynamic OG images for rich link previews
-- RSS feed for easy content distribution
-
-### Registry
-
-Easily build and distribute reusable components, hooks, and pages using a custom registry powered by the [shadcn CLI](https://ui.shadcn.com/docs/cli).
-
-Each entry is well-documented and includes:
-
-- Live preview & code snippets
-- Beautiful, readable code blocks
-- One-click command blocks (pnpm, npm, yarn, bun)
-
 ## Development
 
-Please refer to the [Development Guide](./DEVELOPMENT.md) for more details.
+```bash
+pnpm install --ignore-scripts
+pnpm dev
+pnpm build
+```
 
-## License
+Static export for GitHub Pages:
 
-Licensed under the [MIT license](./LICENSE).
+```bash
+STATIC_EXPORT=1 BASE_PATH=/personal-website pnpm build
+```
 
-You're free to use my code! Just make sure to <ins>remove all my personal information</ins> before publishing your website. It's awesome to see my code being useful to someone!
+## Credits & License
 
-## Acknowledgments
-
-- [React](https://react.dev)
-- [Next.js](https://nextjs.org)
-- [Tailwind CSS](https://tailwindcss.com)
-- [Radix UI](https://www.radix-ui.com)
-- [Motion](https://motion.dev)
-- [shadcn/ui](https://ui.shadcn.com)
-- [Aceternity UI](https://ui.aceternity.com)
-- [Lucide](https://lucide.dev)
-- [Fumadocs](https://fumadocs.dev)
-- [c15t](https://c15t.com)
-- And many other open-source libraries used in `package.json`
+This site is based on the open-source portfolio template [ncdai/chanhdai.com](https://github.com/ncdai/chanhdai.com) by Nguyen Chanh Dai, via [zephinax/personal-website](https://github.com/zephinax/personal-website). The original code is MIT licensed; see [LICENSE](./LICENSE). All personal content, branding, and data belong to Amir Zamani / MARGIN Labs.

@@ -2,18 +2,21 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
+  output: process.env.STATIC_EXPORT === "1" ? "export" : undefined,
+  basePath: process.env.BASE_PATH || undefined,
   reactStrictMode: true,
   transpilePackages: ["next-mdx-remote"],
-  allowedDevOrigins: ["chanhdai-macbook.local"],
+  
   turbopack: {
     root: path.join(__dirname, "."),
   },
   devIndicators: false,
   images: {
+    unoptimized: process.env.STATIC_EXPORT === "1",
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "assets.chanhdai.com",
+        hostname: "avatars.githubusercontent.com",
         port: "",
       },
     ],
@@ -23,10 +26,6 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/blog/:slug.mdx",
-        destination: "/blog.mdx/:slug",
-      },
-      {
-        source: "/components/:slug.mdx",
         destination: "/blog.mdx/:slug",
       },
     ];

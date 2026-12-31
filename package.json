@@ -1,24 +1,24 @@
 {
-  "name": "chanhdai.com",
+  "name": "personal-website",
   "version": "0.1.0",
-  "description": "A minimal, pixel-perfect dev portfolio, component registry, and blog.",
-  "homepage": "https://chanhdai.com",
+  "description": "Personal portfolio and blog of Amir Zamani (MARGIN Labs).",
+  "homepage": "https://amirzamani1l.github.io/personal-website/",
   "license": "MIT",
   "author": {
-    "name": "Nguyen Chanh Dai",
-    "email": "dai@chanhdai.com",
-    "url": "https://github.com/ncdai"
+    "name": "Amir Zamani",
+    "email": "amirzamani1l.dev@gmail.com",
+    "url": "https://github.com/Amirzamani1l"
   },
   "contributors": [
     {
-      "name": "Nguyen Chanh Dai",
-      "email": "dai@chanhdai.com",
-      "url": "https://github.com/ncdai"
+      "name": "Amir Zamani",
+      "email": "amirzamani1l.dev@gmail.com",
+      "url": "https://github.com/Amirzamani1l"
     }
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ncdai/chanhdai.com.git"
+    "url": "git+https://github.com/Amirzamani1l/personal-website.git"
   },
   "scripts": {
     "dev": "next dev -p 1408",
